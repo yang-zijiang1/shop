@@ -20,7 +20,7 @@ app-ios/
 ├── ios/App/
 │   ├── App.xcodeproj           # 含共享 scheme「App」
 │   ├── App/AppDelegate.swift
-│   ├── App/ViewController.swift        # 自定义：侧滑返回、键盘收起、状态栏深浅色
+│   ├── App/ViewController.swift        # 自定义：启动加载/失败重试覆盖层、侧滑返回、键盘收起、状态栏深浅色
 │   ├── App/Info.plist                  # 竖屏、权限说明、ATS 等
 │   ├── App/Assets.xcassets             # AppIcon 1024、启动图
 │   └── App/Base.lproj/*.storyboard
@@ -35,7 +35,7 @@ app-ios/
 | --- | --- |
 | 应用名称 | TikTok Shop |
 | Bundle ID | `com.tiktokshop.mx` |
-| 版本 | 1.0.0（build 1） |
+| 版本 | 1.0.1（build 2） |
 | 最低系统 | iOS 15.0 |
 | 设备 | iPhone（竖屏）+ iPad |
 | 加载地址 | `https://tiktok.5g.in/` |
@@ -96,7 +96,7 @@ DEVELOPMENT_TEAM=ABCDE12345 bash tools/build_ipa.sh
 脚本会依次执行：`npx cap sync ios` → `pod install` → `xcodebuild archive` → `xcodebuild -exportArchive`，最终产物：
 
 ```
-../dist/TikTokShop-1.0.0.ipa
+../dist/TikTokShop-1.0.1.ipa
 ```
 
 - `development`（默认）：给已注册 UDID 的测试机安装（Apple Configurator / Xcode Devices）。
@@ -123,6 +123,13 @@ xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
+## 打开后黑屏 / 无法打开排查（1.0.1 起）
+
+1. 企业签 / 自签应用第一次打开时，iOS 会弹出“未受信任的企业级开发者”。点“取消”后进入 **设置 → 通用 → VPN 与设备管理 → 企业级 App**（旧系统为“描述文件与设备管理”），点对应的开发者/企业证书 → **信任**，再回桌面重新打开 App。不完成这一步，任何企业签 App 都无法启动。
+2. 企业证书如果被 Apple 吊销（第三方共享企业签常见），App 会在启动时立即退出/卡住，重新信任也无效。需要换一个有效企业证书重新签名，或使用 Sideloadly/AltStore + 个人 Apple ID 重签（7 天有效），或使用 TestFlight / 开发者证书签名。
+3. 1.0.1 起 `ViewController.swift` 增加原生启动覆盖层：加载线上前台期间显示品牌加载动画；18 秒内未加载成功或进入 `offline.html` 时显示“无法连接”说明和“重试”按钮，不再出现纯黑屏；网络恢复后点“重试”即可重新加载 `https://tiktok.5g.in/`。`capacitor.config.json` 的 WebView 背景也从深色改为 `#f4f6f8`，减少加载闪烁。
+4. 如果点“重试”仍然失败，先在 iPhone Safari 打开 `https://tiktok.5g.in/` 确认手机网络能访问站点，再检查企业签证书是否有效。
+
 ## 图标与启动图
 
 `python3 tools/make_ios_assets.py`（Pillow）会重新生成：
@@ -133,7 +140,7 @@ xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug \
 ## 本机已做的验证
 
 - `npx cap add ios` / `npx cap sync ios` 成功，生成完整的 Xcode 工程与共享 scheme。
-- `project.pbxproj` 经 Node `xcode` 解析通过，目标 `App`，`AppDelegate.swift` 与 `ViewController.swift` 均在 Sources 编译阶段，Bundle ID `com.tiktokshop.mx`，版本 `1.0.0`。
+- `project.pbxproj` 经 Node `xcode` 解析通过，目标 `App`，`AppDelegate.swift` 与 `ViewController.swift` 均在 Sources 编译阶段，Bundle ID `com.tiktokshop.mx`，版本 `1.0.1`（build 2）。
 - `Info.plist` 经 plistlib 解析通过，主 storyboard、启动 storyboard、scheme XML 均解析通过。
 - AppIcon 为 1024×1024 RGB 无 alpha；Splash 1x/2x/3x 均已替换为品牌图。
 - `.github/workflows/ios-unsigned.yml` 已通过 YAML 解析校验（macos-15 / Node 20 / 免签名 archive + 打包未签名 IPA + artifact 上传）。

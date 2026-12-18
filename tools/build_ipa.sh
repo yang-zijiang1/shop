@@ -59,7 +59,7 @@ fi
 
 mkdir -p "$BUILD_DIR" "$OUT_DIR"
 VERSION="$(grep -m1 'MARKETING_VERSION' ios/App/App.xcodeproj/project.pbxproj | sed -E 's/.*MARKETING_VERSION = ([^;]+);/\1/' | tr -d '[:space:]')"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.0.1}"
 EXPORT_OPTIONS="$BUILD_DIR/ExportOptions.plist"
 
 say "生成 ExportOptions.plist（method=$METHOD, team=$TEAM, bundle=$BUNDLE_ID）"
