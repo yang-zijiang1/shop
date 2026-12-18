@@ -1,0 +1,22 @@
+{
+  "appId": "com.tiktokshop.mx",
+  "appName": "TikTok Shop",
+  "webDir": "www",
+  "server": {
+    "url": "https://tiktok.5g.in/",
+    "cleartext": false,
+    "allowNavigation": [
+      "tiktok.5g.in",
+      "*.tiktok.5g.in",
+      "*.sv-payment.com",
+      "*.sv-sandbox.com"
+    ],
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "backgroundColor": "#0e0d12",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

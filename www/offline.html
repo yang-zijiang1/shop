@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0e0d12">
+  <title>TikTok Shop</title>
+  <style>
+    :root{color-scheme:dark}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;height:100%;background:#0e0d12;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+    body{background:radial-gradient(120% 80% at 85% 0%,rgba(255,45,85,.40),transparent 60%),radial-gradient(90% 70% at 0% 100%,rgba(45,212,191,.16),transparent 60%),#0e0d12;min-height:100%;display:flex;flex-direction:column}
+    .safe{flex:1;display:flex;flex-direction:column;justify-content:center;padding:32px 26px calc(28px + env(safe-area-inset-bottom));padding-top:calc(32px + env(safe-area-inset-top))}
+    .logo{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.10)}
+    h1{font-size:30px;letter-spacing:-.02em;margin:22px 0 8px;font-weight:800}
+    p{color:rgba(255,255,255,.66);font-size:15px;line-height:1.65;margin:0}
+    .card{margin-top:26px;padding:18px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+    .card b{display:block;font-size:14px;margin-bottom:6px}
+    .card span{font-size:13px;color:rgba(255,255,255,.55);line-height:1.6}
+    .btn{margin-top:22px;width:100%;height:54px;border:0;border-radius:999px;background:#fff;color:#0e0d12;font-size:16px;font-weight:800;letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+    .btn:active{transform:scale(.985)}
+    .btn.ghost{margin-top:10px;background:rgba(255,255,255,.08);color:#fff;box-shadow:none}
+    .foot{margin-top:26px;text-align:center;font-size:12px;color:rgba(255,255,255,.36)}
+  </style>
+</head>
+<body>
+  <main class="safe">
+    <div class="logo" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+        <path d="M13 19h22l-2 19a3 3 0 0 1-3 2.6H18a3 3 0 0 1-3-2.6L13 19Z" fill="#fff"/>
+        <path d="M18.5 19v-4.2a5.5 5.5 0 0 1 11 0V19" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M24 23v9.5l5.6-1.7a1.6 1.6 0 0 0 .3-2.9L24.6 26" stroke="#ff2d55" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1 id="title">Sin conexión</h1>
+    <p id="desc">Revisa tu conexión a internet. La página se recargará automáticamente cuando vuelva la red.</p>
+    <div class="card">
+      <b id="tipTitle">Sugerencias</b>
+      <span id="tipText">Activa Wi‑Fi o datos móviles y pulsa “Reintentar”. Si usas VPN, prueba a desactivarla temporalmente.</span>
+    </div>
+    <button class="btn" id="retry">Reintentar</button>
+    <button class="btn ghost" id="openSafari">Abrir en Safari</button>
+    <div class="foot">TikTok Shop · <span id="footText">Conexión segura</span></div>
+  </main>
+  <script>
+    (function () {
+      var HOME = 'https://tiktok.5g.in/';
+      var T = {
+        es: { title:'Sin conexión', desc:'Revisa tu conexión a internet. La página se recargará automáticamente cuando vuelva la red.', tipTitle:'Sugerencias', tipText:'Activa Wi‑Fi o datos móviles y pulsa “Reintentar”. Si usas VPN, prueba a desactivarla temporalmente.', retry:'Reintentar', safari:'Abrir en Safari', foot:'Conexión segura', lang:'es' },
+        en: { title:'You’re offline', desc:'Check your internet connection. The page will reload automatically when the network returns.', tipTitle:'Tips', tipText:'Turn on Wi‑Fi or mobile data and tap “Try again”. If you use a VPN, try turning it off temporarily.', retry:'Try again', safari:'Open in Safari', foot:'Secure connection', lang:'en' },
+        zh: { title:'网络连接已断开', desc:'请检查网络连接。网络恢复后页面会自动重新加载。', tipTitle:'小提示', tipText:'开启 Wi‑Fi 或移动数据后点击“重试”。如果正在使用 VPN，可尝试暂时关闭。', retry:'重试', safari:'在 Safari 中打开', foot:'安全连接', lang:'zh' },
+        th: { title:'ไม่มีการเชื่อมต่อ', desc:'ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต หน้าจะโหลดใหม่อัตโนมัติเมื่อเครือข่ายกลับมา', tipTitle:'คำแนะนำ', tipText:'เปิด Wi‑Fi หรือข้อมูลมือถือแล้วแตะ “ลองอีกครั้ง” หากใช้ VPN ลองปิดชั่วคราว', retry:'ลองอีกครั้ง', safari:'เปิดใน Safari', foot:'การเชื่อมต่อที่ปลอดภัย', lang:'th' }
+      };
+      var lang = (navigator.language || 'es').slice(0,2).toLowerCase();
+      if (lang === 'es' || lang === 'en' || lang === 'zh' || lang === 'th') {
+        document.documentElement.lang = lang;
+        var t = T[lang];
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('desc').textContent = t.desc;
+        document.getElementById('tipTitle').textContent = t.tipTitle;
+        document.getElementById('tipText').textContent = t.tipText;
+        document.getElementById('retry').textContent = t.retry;
+        document.getElementById('openSafari').textContent = t.safari;
+        document.getElementById('footText').textContent = t.foot;
+      }
+      function go() { location.replace(HOME); }
+      document.getElementById('retry').addEventListener('click', go);
+      document.getElementById('openSafari').addEventListener('click', function () { window.open(HOME, '_system'); });
+      window.addEventListener('online', function () { setTimeout(go, 350); });
+    })();
+  </script>
+</body>
+</html>

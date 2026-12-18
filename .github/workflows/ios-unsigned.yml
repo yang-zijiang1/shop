@@ -1,0 +1,69 @@
+name: iOS Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install CocoaPods if missing
+        run: command -v pod >/dev/null 2>&1 || brew install cocoapods
+
+      - name: Install dependencies and sync iOS
+        run: |
+          npm ci
+          npx cap sync ios
+          if [ ! -d ios/App/Pods ]; then (cd ios/App && pod install); fi
+
+      - name: Build unsigned archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/build"
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/build/TikTokShop.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean archive 2>&1 | tee "$RUNNER_TEMP/build/archive.log"
+
+      - name: Package unsigned IPA
+        run: |
+          VERSION="$(grep -m1 'MARKETING_VERSION' ios/App/App.xcodeproj/project.pbxproj | sed -E 's/.*MARKETING_VERSION = ([^;]+);/\1/' | tr -d '[:space:]')"
+          VERSION="${VERSION:-1.0.0}"
+          APP="$RUNNER_TEMP/build/TikTokShop.xcarchive/Products/Applications/App.app"
+          test -d "$APP"
+          mkdir -p "$RUNNER_TEMP/build/Payload" dist
+          cp -R "$APP" "$RUNNER_TEMP/build/Payload/"
+          (cd "$RUNNER_TEMP/build" && zip -qry "TikTokShop-${VERSION}-unsigned.ipa" Payload)
+          cp "$RUNNER_TEMP/build/TikTokShop-${VERSION}-unsigned.ipa" dist/
+          ls -lh dist/
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikTokShop-ios-unsigned-${{ github.run_number }}
+          path: dist/*.ipa
+          if-no-files-found: error
+          retention-days: 30
